@@ -35,7 +35,7 @@ describe('IndexedDB', () => {
     const p = createProject('غرفة', {}, 5);
     p.layouts[0]!.items.push(itemFromCatalog('bed-double', { id: 'bed', x: 200, y: 200, rotation: 30 }));
     await saveProject(p);
-    expect(await listProjects()).toEqual([{ id: p.id, name: 'غرفة', updatedAt: 5, width: 400, length: 400, items: 1, readable: true }]);
+    expect(await listProjects()).toEqual([{ id: p.id, name: 'غرفة', updatedAt: 5, width: 400, length: 400, project: p }]);
     expect(await readProject(p.id)).toEqual({ ok: true, project: p });
     await removeProject(p.id);
     expect(await readProject(p.id)).toBeNull();
