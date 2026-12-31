@@ -113,7 +113,7 @@ export type Layout = z.infer<typeof layoutSchema>;
 export type Project = z.infer<typeof projectSchema>;
 
 export const DEFAULT_ROOM: Room = {
-  width: 400, length: 400, height: 280, wallThickness: 12, wallColor: '#EFE6DA', floorColor: '#C79F74',
+  width: 400, length: 400, height: 280, wallThickness: 12, wallColor: '#EBDFD1', floorColor: '#A98868',
 };
 
 export function activeLayout(project: Project): Layout {

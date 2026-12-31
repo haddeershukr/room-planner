@@ -32,7 +32,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, c
     <div role="group" aria-label={label} className="flex rounded-xl bg-field p-1">
       {options.map((o) => (
         <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)}
-          className={`min-h-9 flex-1 whitespace-nowrap rounded-lg text-[15px] font-medium transition-colors ${compact ? 'px-3' : 'px-4'} ${o.value === value ? 'bg-white text-accent shadow-sm' : 'text-muted hover:text-ink'}`}>
+          className={`min-h-9 flex-1 pointer-coarse:min-h-11 whitespace-nowrap rounded-lg text-[15px] font-medium transition-colors ${compact ? 'px-3' : 'px-4'} ${o.value === value ? 'bg-white text-accent shadow-sm' : 'text-muted hover:text-ink'}`}>
           {o.label}
         </button>
       ))}

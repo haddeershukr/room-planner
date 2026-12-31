@@ -21,7 +21,7 @@ export function TopBar() {
       <div className="min-w-0 flex-1">
         <input aria-label={t('projectName')} value={draft ?? project.name} maxLength={60} onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
           className="block h-7 w-full max-w-64 truncate rounded-md bg-transparent px-1 font-medium outline-none focus:bg-field" />
-        <p role="status" data-save={saveState} className="flex items-center gap-1.5 px-1 text-[13px] leading-4 text-muted">
+        <p role="status" data-save={saveState} className="flex items-center gap-1.5 whitespace-nowrap px-1 text-[13px] leading-4 text-muted">
           {saveState === 'error' ? <><CloudOff size={14} aria-hidden className="text-bad" /><button type="button" onClick={() => void saveNow()} className="font-medium text-bad underline">{t('saveError')}. {t('retry')}</button></> : t(saveState)}
         </p>
       </div>

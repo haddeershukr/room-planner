@@ -24,10 +24,10 @@ export function FurniturePanel({ onAdded }: { onAdded?: () => void }) {
   }, [q, kinds, categories]);
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <label className="flex items-center gap-2 rounded-xl border border-line px-3 focus-within:border-accent">
         <Search size={18} aria-hidden className="text-muted" />
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('searchFurniture')} aria-label={t('searchFurniture')} className="h-11 w-full bg-transparent outline-none placeholder:text-muted" />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('searchFurniture')} aria-label={t('searchFurniture')} className="h-11 w-full min-w-0 bg-transparent outline-none placeholder:text-muted" />
       </label>
       {groups.map(({ c, entries }) => (
         <section key={c} aria-label={categories[c]}>

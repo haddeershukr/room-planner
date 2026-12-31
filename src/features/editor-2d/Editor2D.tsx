@@ -8,7 +8,7 @@ import { useT } from '@/i18n/useT';
 import { useEditor } from '@/store/editor';
 import { severityFor, useIssues, useItems, useProject } from '@/store/selectors';
 import { type Viewport, fitViewport, zoomAt } from '@/utils/viewport';
-import { ItemShape } from './ItemShape';
+import { ItemLabel, ItemShape } from './ItemShape';
 import { OpeningShape } from './OpeningShape';
 import { RoomShape } from './RoomShape';
 import { SelectionOverlay } from './SelectionOverlay';
@@ -49,12 +49,13 @@ export function Editor2D({ inset }: { inset: { top: number; bottom: number } }) 
           <Layer x={view.offsetX} y={view.offsetY} scaleX={view.scale} scaleY={view.scale}>
             <RoomShape room={room} openings={openings} scale={view.scale} onPan={startPan} />
             {drawOrder(items).map((i) => (
-              <ItemShape key={i.id} item={i} scale={view.scale} severity={severityFor(issues, i.id)} selected={i.id === selection?.id}
+              <ItemShape key={i.id} item={i} scale={view.scale} severity={severityFor(issues, i.id)}
                 onDown={(e) => {
                   useEditor.getState().select({ type: 'item', id: i.id });
                   begin(e, (at) => ({ kind: 'move', item: i, grab: { x: at.x - i.x, y: at.y - i.y } }));
                 }} />
             ))}
+            {items.map((i) => (i.id === selection?.id ? null : <ItemLabel key={i.id} item={i} scale={view.scale} />))}
             {openings.map((o) => (
               <OpeningShape key={o.id} opening={o} room={room} scale={view.scale} selected={o.id === selection?.id} bad={severityFor(issues, o.id) !== null}
                 onDown={(e) => {

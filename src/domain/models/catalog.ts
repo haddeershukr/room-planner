@@ -17,7 +17,7 @@ export interface CatalogEntry {
   clearance?: Partial<Clearance>;
 }
 
-const OAK = '#C99A66';
+const OAK = '#C29C70';
 const WHITE = '#EFE9DF';
 
 export const CATALOG = [

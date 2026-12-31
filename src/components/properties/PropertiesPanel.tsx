@@ -8,7 +8,7 @@ import { useT } from '@/i18n/useT';
 import { useEditor } from '@/store/editor';
 import { useIssues, useItems, useProject, useSelectedItem, useSelectedOpening } from '@/store/selectors';
 
-const SWATCHES = ['#C99A66', '#EFE9DF', '#9AA583', '#7A3A52', '#D9B8A6', '#2F2D2B'];
+const SWATCHES = ['#C29C70', '#EFE9DF', '#9AA583', '#7A3A52', '#D9B8A6', '#2F2D2B'];
 
 export function PropertiesPanel() {
   const item = useSelectedItem();

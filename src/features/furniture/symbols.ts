@@ -1,10 +1,11 @@
 import type { FurnitureItem } from '@/domain/models/project';
+import { cloudOutline } from '@/utils/cloud';
 
 /**
  * Plan symbols as plain shapes in cm, centred on the item, front towards +y.
  * The 2D canvas and the SVG thumbnails both draw from here.
  */
-export type Tone = 'base' | 'light' | 'dark' | 'line' | 'glow' | 'green';
+export type Tone = 'base' | 'light' | 'dark' | 'line' | 'glow' | 'green' | 'cloth';
 export type Shape =
   | { t: 'rect'; x: number; y: number; w: number; h: number; r?: number; fill: Tone }
   | { t: 'circle'; x: number; y: number; r: number; fill: Tone }
@@ -13,16 +14,12 @@ export type Shape =
 
 type Input = Pick<FurnitureItem, 'kind' | 'category' | 'width' | 'depth'>;
 
-export function cloudPath(w: number, d: number, inset = 0, lobes = 7, wobble = 0.075): string {
-  const pts: string[] = [];
-  const n = 72, rx = w / 2 - inset, ry = d / 2 - inset;
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    const k = 1 - wobble + wobble * Math.cos(a * lobes);
-    pts.push(`${(Math.cos(a) * rx * k).toFixed(2)} ${(Math.sin(a) * ry * k).toFixed(2)}`);
-  }
-  return `M${pts.join('L')}Z`;
+function ring(points: Array<[number, number]>): string {
+  return `M${points.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join('L')}Z`;
 }
+const cloudPath = (w: number, d: number, inset = 0) => ring(cloudOutline(w, d, inset));
+const roundPath = (w: number, d: number, inset = 0) => ring(cloudOutline(w - inset * 2, d - inset * 2, 0, 1, 0, 48));
+const leafPath = (w: number, d: number) => ring(cloudOutline(w, d, 0, 8, 0.14, 96));
 
 export function symbolFor({ kind, category, width: w, depth: d }: Input): Shape[] {
   const L = -w / 2, T = -d / 2;
@@ -37,13 +34,13 @@ export function symbolFor({ kind, category, width: w, depth: d }: Input): Shape[
         body(4), { t: 'rect', x: L + m, y: T + head, w: w - m * 2, h: d - head - m, r: 6, fill: 'light' },
         ...Array.from({ length: pillows }, (_, i): Shape => ({ t: 'rect', x: L + m + 6 + i * (pw + 4), y: T + head + 6, w: pw, h: 34, r: 9, fill: 'light' })),
         { t: 'line', pts: [L + m, T + head + 58, w / 2 - m, T + head + 58] },
-        { t: 'rect', x: L + m, y: d / 2 - m - 62, w: w - m * 2, h: 38, r: 2, fill: 'dark' },
+        { t: 'rect', x: L + m, y: d / 2 - m - 62, w: w - m * 2, h: 38, r: 2, fill: 'cloth' },
       ];
     }
     case 'wardrobe':
       return [body(), { t: 'line', pts: [L, d / 2 - 5, w / 2, d / 2 - 5] }, ...doors(Math.max(2, Math.round(w / (kind === 'wardrobe-sliding' ? 80 : 45)))), { t: 'line', pts: [L + 6, 0, w / 2 - 6, 0] }];
     case 'nightstand': case 'storage':
-      if (kind === 'basket') return [{ t: 'path', d: cloudPath(w, d, 0, 1, 0), fill: 'base' }, { t: 'path', d: cloudPath(w, d, 5, 1, 0), fill: 'dark' }];
+      if (kind === 'basket') return [{ t: 'path', d: roundPath(w, d), fill: 'base' }, { t: 'path', d: roundPath(w, d, 5), fill: 'dark' }];
       return [body(3), { t: 'line', pts: [L, d / 2 - 4, w / 2, d / 2 - 4] }, ...(w > 60 ? doors(2) : [])];
     case 'desk':
       return [body(3), ...(w >= 120 ? [{ t: 'line', pts: [L + 42, T, L + 42, d / 2] } as Shape] : [])];
@@ -51,7 +48,7 @@ export function symbolFor({ kind, category, width: w, depth: d }: Input): Shape[
       if (kind === 'vanity') return [body(3), { t: 'rect', x: -Math.min(22, w / 3), y: T + 2, w: Math.min(44, w / 1.5), h: 5, r: 2, fill: 'light' }];
       return [body(3), { t: 'line', pts: [L, d / 2 - 4, w / 2, d / 2 - 4] }, ...doors(2)];
     case 'chair':
-      if (kind === 'stool') return [{ t: 'path', d: cloudPath(w, d, 0, 1, 0), fill: 'base' }];
+      if (kind === 'stool') return [{ t: 'path', d: roundPath(w, d), fill: 'base' }];
       return [{ t: 'rect', x: L + 4, y: T + 8, w: w - 8, h: d - 10, r: 12, fill: 'base' }, { t: 'rect', x: L + 7, y: T, w: w - 14, h: 11, r: 5, fill: 'dark' }];
     case 'bookcase': {
       const n = Math.max(2, Math.round(w / 40));
@@ -69,7 +66,7 @@ export function symbolFor({ kind, category, width: w, depth: d }: Input): Shape[
         ? [{ t: 'path', d: cloudPath(w, d), fill: 'base' }, { t: 'path', d: cloudPath(w, d, Math.min(w, d) * 0.09), fill: 'light' }]
         : [body(6), { t: 'rect', x: L + 7, y: T + 7, w: w - 14, h: d - 14, r: 3, fill: 'light' }];
     case 'decor':
-      if (kind.startsWith('plant')) return [{ t: 'path', d: cloudPath(w, d, 0, 8, 0.16), fill: 'green' }, { t: 'circle', x: 0, y: 0, r: Math.min(w, d) * 0.16, fill: 'dark' }];
+      if (kind.startsWith('plant')) return [{ t: 'path', d: leafPath(w, d), fill: 'green' }, { t: 'circle', x: 0, y: 0, r: Math.min(w, d) * 0.16, fill: 'dark' }];
       if (kind.endsWith('lamp')) return [{ t: 'circle', x: 0, y: 0, r: Math.min(w, d) / 2, fill: 'glow' }, { t: 'circle', x: 0, y: 0, r: Math.min(w, d) * 0.18, fill: 'light' }];
       if (kind === 'monitor') return [{ t: 'rect', x: L, y: -3, w, h: 6, r: 2, fill: 'dark' }, { t: 'rect', x: -w * 0.18, y: T, w: w * 0.36, h: d, r: 2, fill: 'base' }];
       if (kind === 'laptop') return [body(2), { t: 'rect', x: L + 3, y: T + d * 0.35, w: w - 6, h: d * 0.35, r: 1, fill: 'dark' }];
@@ -88,6 +85,7 @@ export function toneColor(tone: Tone, color: string): string {
     case 'dark': return mix(color, 40, 0.22);
     case 'line': return mix(color, 20, 0.55);
     case 'glow': return '#F9D98C';
+    case 'cloth': return '#B7BBA3';
     case 'green': return mix(color, 255, 0.1);
   }
 }

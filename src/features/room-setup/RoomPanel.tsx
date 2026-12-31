@@ -3,8 +3,8 @@ import { useT } from '@/i18n/useT';
 import { useEditor } from '@/store/editor';
 import { useProject } from '@/store/selectors';
 
-export const WALL_COLORS = ['#EFE6DA', '#F4F1EC', '#E6D6CC', '#D9DCCB', '#CFDAD9', '#D8CCD6'];
-export const FLOOR_COLORS = ['#C79F74', '#D9BC94', '#A87E57', '#8A6547', '#CFC6BA', '#B9AFA4'];
+export const WALL_COLORS = ['#EBDFD1', '#F4F1EC', '#E6D6CC', '#D9DCCB', '#CFDAD9', '#D8CCD6'];
+export const FLOOR_COLORS = ['#A98868', '#D9BC94', '#B78F62', '#7D5F48', '#CFC6BA', '#B9AFA4'];
 
 export function RoomPanel() {
   const { t } = useT();

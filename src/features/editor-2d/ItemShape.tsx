@@ -4,21 +4,20 @@ import type { FurnitureItem } from '@/domain/models/project';
 import type { Issue } from '@/domain/validation/validate';
 import { symbolFor, toneColor } from '@/features/furniture/symbols';
 import { useT } from '@/i18n/useT';
+import { rotatePoint } from '@/domain/geometry/polygon';
 import { ScreenLabel } from './konvaText';
 
-interface Props { item: FurnitureItem; scale: number; severity: Issue['severity'] | null; selected: boolean; onDown: (e: PointerEvent) => void }
+interface Props { item: FurnitureItem; scale: number; severity: Issue['severity'] | null; onDown: (e: PointerEvent) => void }
 
-export const ItemShape = memo(function ItemShape({ item, scale, severity, selected, onDown }: Props) {
-  const { itemName } = useT();
+export const ItemShape = memo(function ItemShape({ item, scale, severity, onDown }: Props) {
   const line = { stroke: toneColor('line', item.color), strokeWidth: 1 / scale };
   const { width: w, depth: d } = item;
   const alert = severity === 'error' ? '#b3261e' : severity === 'warning' ? '#b87400' : null;
-  const small = Math.min(w, d) * scale, long = Math.max(w, d) * scale;
   const grow = Math.max(0, (34 / scale - Math.min(w, d)) / 2);
   return (
     <Group>
       <Group x={item.x} y={item.y} rotation={item.rotation} onPointerDown={(e) => { e.cancelBubble = true; onDown(e.evt); }}
-        shadowColor="#2a1c0e" shadowOpacity={item.placement === 'rug' ? 0 : 0.22} shadowBlur={item.placement === 'rug' ? 0 : 6} shadowOffsetY={2}>
+        shadowColor="#2a1c0e" shadowOpacity={item.placement === 'rug' ? 0 : 0.22} shadowBlur={item.placement === 'rug' ? 0 : 6} shadowOffsetY={2} opacity={item.placement === 'wall' ? 0.45 : 1}>
         {symbolFor(item).map((s, i) => {
           switch (s.t) {
             case 'rect': return <Rect key={i} x={s.x} y={s.y} width={Math.max(0, s.w)} height={Math.max(0, s.h)} cornerRadius={Math.min(s.r ?? 0, Math.abs(s.w) / 2, Math.abs(s.h) / 2)} fill={toneColor(s.fill, item.color)} {...line} />;
@@ -31,7 +30,15 @@ export const ItemShape = memo(function ItemShape({ item, scale, severity, select
         {/* finger-sized target for small pieces */}
         <Rect x={-w / 2 - grow} y={-d / 2 - grow} width={w + grow * 2} height={d + grow * 2} fill="transparent" />
       </Group>
-      {small > 34 && long > 92 && !selected && item.placement !== 'rug' ? <ScreenLabel x={item.x} y={item.y} text={`${itemName(item)}\n${Math.round(w)} × ${Math.round(d)}`} scale={scale} tone="bare" size={small > 60 ? 14 : 13} /> : null}
     </Group>
   );
+});
+
+/** Names and sizes, drawn above every piece so nothing covers them. Set a little towards the front, clear of screens at the back. */
+export const ItemLabel = memo(function ItemLabel({ item, scale }: { item: FurnitureItem; scale: number }) {
+  const { itemName } = useT();
+  const small = Math.min(item.width, item.depth) * scale, long = Math.max(item.width, item.depth) * scale;
+  if (small <= 34 || long <= 92 || item.placement === 'rug' || item.placement === 'wall') return null;
+  const at = rotatePoint({ x: 0, y: item.category === 'bed' ? 0 : item.depth * 0.14 }, item.rotation);
+  return <ScreenLabel x={item.x + at.x} y={item.y + at.y} text={`${itemName(item)}\n${Math.round(item.width)} × ${Math.round(item.depth)}`} scale={scale} tone="bare" size={small > 60 ? 14 : 13} />;
 });
