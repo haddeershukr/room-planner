@@ -4,14 +4,14 @@ import type { IssueCode } from '@/domain/validation/validate';
 
 const en = {
   appName: 'Room Planner',
-  projects: 'Projects', newProject: 'New room', sampleName: 'My bedroom', open: 'Open', rename: 'Rename', duplicate: 'Duplicate', delete: 'Delete',
+  projects: 'Projects', newProject: 'New room', sampleName: 'My bedroom', open: 'Open', rename: 'Rename', duplicate: 'Copy', delete: 'Delete',
   cancel: 'Cancel', create: 'Create room', done: 'Done', close: 'Close', undo: 'Undo', redo: 'Redo', back: 'Back to projects',
   projectName: 'Room name', copyOf: '{name} copy', deleteProjectAsk: 'Delete “{name}” and all its layouts?', deletedProject: 'Deleted “{name}”',
   unreadable: 'This project cannot be read. It was left untouched.', noProjects: 'No rooms yet. Start with your own measurements.', openSample: 'Open the example room',
   storageFailed: 'This browser is blocking local storage, so your work will be lost when you close the page.', piecesCount: '{n} pieces', language: 'العربية',
   saving: 'Saving', saved: 'Saved', saveError: 'Not saved', retry: 'Try again',
   view2d: 'Plan', view3d: '3D', camTop: 'From above', camCorner: 'Corner', camInside: 'Inside',
-  furniture: 'Furniture', room: 'Room', openings: 'Doors and windows', layouts: 'Layouts', checks: 'Checks', properties: 'Properties',
+  furniture: 'Furniture', room: 'Room', openings: 'Openings', layouts: 'Layouts', checks: 'Checks', properties: 'Properties',
   layout: 'Layout {name}', addLayout: 'New layout from this one', deleteLayout: 'Delete layout {name}',
   width: 'Width', length: 'Length', depth: 'Depth', height: 'Height', ceiling: 'Ceiling height', wallThickness: 'Wall thickness', wallColor: 'Wall colour', floorColor: 'Floor colour',
   cm: 'cm', position: 'Position', fromLeft: 'Centre from left', fromTop: 'Centre from top', rotation: 'Rotation', rotate: 'Turn 90°', color: 'Colour', name: 'Name', category: 'Category', elevation: 'Height from floor',

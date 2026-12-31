@@ -19,8 +19,8 @@ export function Button({ children, onClick, kind = 'primary', type = 'button', i
 }) {
   const look = { primary: 'bg-accent text-white hover:bg-[#0a484b]', quiet: 'bg-field text-ink hover:bg-line', bad: 'bg-bad text-white hover:bg-[#8f1e18]' }[kind];
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className={`inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 font-medium transition-colors disabled:opacity-40 ${look}`}>
-      {Icon ? <Icon size={18} strokeWidth={2} aria-hidden /> : null}{children}
+    <button type={type} onClick={onClick} disabled={disabled} className={`inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 font-medium transition-colors disabled:opacity-40 ${look}`}>
+      {Icon ? <Icon size={18} strokeWidth={2} aria-hidden className="shrink-0" /> : null}{children}
     </button>
   );
 }
