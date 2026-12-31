@@ -12,6 +12,8 @@ Other commands: `npm test` (geometry, rules, storage), `npm run build`, `npx pla
 
 ## Live site
 
+<https://haddeershukr.github.io/room-planner/>
+
 Every push to `main` runs the tests and the build, then updates GitHub Pages (`.github/workflows/deploy.yml`). In the repository settings, Pages must use **GitHub Actions** as its source.
 
 ## Where things are
