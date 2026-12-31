@@ -10,6 +10,10 @@ Plan a room with real measurements, in a 2D plan and a 3D view that share one pr
 
 Other commands: `npm test` (geometry, rules, storage), `npm run build`, `npx playwright install chromium` once and then `npm run build && npm run e2e` (browser tests).
 
+## Live site
+
+Every push to `main` runs the tests and the build, then updates GitHub Pages (`.github/workflows/deploy.yml`). In the repository settings, Pages must use **GitHub Actions** as its source.
+
 ## Where things are
 
 | Folder | What it holds |
