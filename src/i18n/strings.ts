@@ -20,7 +20,7 @@ const en = {
   custom: 'Your own piece', customAdd: 'Add to room', searchFurniture: 'Search furniture', noMatch: 'Nothing matches “{q}”. Add it as your own piece with its real size.',
   allClear: 'No conflicts found', allClearHint: 'Checked: walls, collisions, free space, doors and windows.', errors: '{n} to fix', warnings: '{n} to review', selectHint: 'Pick a piece to move, turn or measure it.',
   snap: 'Snap', grid: 'Grid', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Fit room', measured: 'Free space around it', emptyRoom: 'Your room is empty. Add the first piece.', addFurniture: 'Add furniture',
-  loading3d: 'Building the room', no3d: 'This device cannot show 3D. The plan view has everything.', crashed: 'Something went wrong in this view.', editSize: 'Edit', limits: 'Between {min} and {max}',
+  loading3d: 'Loading the 3D view', no3d: 'This device cannot show 3D. The plan view has everything.', crashed: 'Something went wrong in this view.', editSize: 'Edit', limits: 'Between {min} and {max}',
 };
 export type StringKey = keyof typeof en;
 
@@ -42,7 +42,7 @@ const ar: Record<StringKey, string> = {
   custom: 'قطعة بمقاسك', customAdd: 'ضيفها للأوضة', searchFurniture: 'دوّر في الأثاث', noMatch: 'مفيش «{q}». ضيفها كقطعة بمقاسها الحقيقي.',
   allClear: 'مفيش تعارض', allClearHint: 'اتراجع: الحيطان، التصادم، المساحات، الأبواب والشبابيك.', errors: '{n} لازم تتصلح', warnings: '{n} محتاجة نظرة', selectHint: 'اختار قطعة عشان تحركها أو تلفها أو تقيسها.',
   snap: 'التصاق', grid: 'الشبكة', zoomIn: 'قرّب', zoomOut: 'بعّد', fit: 'الأوضة كلها', measured: 'المساحة الفاضية حواليها', emptyRoom: 'الأوضة فاضية. ضيف أول قطعة.', addFurniture: 'ضيف أثاث',
-  loading3d: 'بنجهّز الأوضة', no3d: 'الجهاز ده مش بيعرض المجسم. الرسم فيه كل حاجة.', crashed: 'حصلت مشكلة في العرض ده.', editSize: 'عدّل', limits: 'من {min} لـ {max}',
+  loading3d: 'المجسم بيحمّل', no3d: 'الجهاز ده مش بيعرض المجسم. الرسم فيه كل حاجة.', crashed: 'حصلت مشكلة في العرض ده.', editSize: 'عدّل', limits: 'من {min} لـ {max}',
 };
 
 export type Lang = 'ar' | 'en';

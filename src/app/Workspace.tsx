@@ -8,6 +8,7 @@ import { SelectionBar } from '@/components/toolbar/SelectionBar';
 import { TopBar } from '@/components/toolbar/TopBar';
 import { Editor2D } from '@/features/editor-2d/Editor2D';
 import { ChecksPanel } from '@/features/measurements/IssueList';
+import { PlanThumb } from '@/features/projects/PlanThumb';
 import { useIsDesktop } from '@/hooks/useMedia';
 import { useT } from '@/i18n/useT';
 import { type PanelId, useEditor } from '@/store/editor';
@@ -42,7 +43,7 @@ function Canvas({ desktop }: { desktop: boolean }) {
     <>
       <ErrorBoundary key={`${view}-${project.id}`} fallback={(retry) => <Notice text={t('crashed')} action={t('retry')} onAction={retry} />}>
         {view === '2d' ? <Editor2D inset={{ top: 0, bottom: 76 }} /> : (
-          <Suspense fallback={<Notice text={t('loading3d')} />}><Viewer3D /></Suspense>
+          <Suspense fallback={<PlanWhileLoading />}><Viewer3D /></Suspense>
         )}
       </ErrorBoundary>
       {view === '3d' ? (
@@ -61,6 +62,20 @@ function Canvas({ desktop }: { desktop: boolean }) {
         <LayoutSwitcher />
       </div>
     </>
+  );
+}
+
+/** The 3D code is a separate download. On a slow connection people see their real room at once instead of a blank stage. */
+function PlanWhileLoading() {
+  const { t } = useT();
+  const project = useProject();
+  return (
+    <div className="absolute inset-x-0 bottom-20 top-17 grid grid-rows-[minmax(0,1fr)_auto] justify-items-center gap-2 px-4">
+      <div className="size-full opacity-80"><PlanThumb project={project} /></div>
+      <p role="status" className="flex items-center gap-2 rounded-full bg-white px-4 py-1.5 font-medium shadow-sm">
+        <span aria-hidden className="size-2.5 animate-pulse rounded-full bg-accent" />{t('loading3d')}
+      </p>
+    </div>
   );
 }
 
