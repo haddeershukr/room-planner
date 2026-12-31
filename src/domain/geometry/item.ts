@@ -70,15 +70,22 @@ export function surfaceHeight(item: Pick<FurnitureItem, 'kind' | 'height'>): num
   return item.height;
 }
 
-export interface Gaps { left: number; right: number; up: number; down: number }
+export type Direction = 'left' | 'right' | 'up' | 'down';
+export type Gaps = Record<Direction, number>;
+/** `at` is where along that side the nearest obstacle is, so a drawn measurement ends on the thing it measures. */
+export type GapDetails = Record<Direction, { cm: number; at: number }>;
 
 /** Straight-line free space from an item's extents to the first obstacle, in the four room directions. */
-export function gapsAround(item: FurnitureItem, items: readonly FurnitureItem[], room: Room): Gaps {
+export function gapDetails(item: FurnitureItem, items: readonly FurnitureItem[], room: Room): GapDetails {
   const b = boundsOf(footprint(item));
-  const gaps: Gaps = { left: b.minX, right: room.width - b.maxX, up: b.minY, down: room.length - b.maxY };
+  const mx = (b.minX + b.maxX) / 2, my = (b.minY + b.maxY) / 2;
+  const gaps: GapDetails = {
+    left: { cm: b.minX, at: my }, right: { cm: room.width - b.maxX, at: my },
+    up: { cm: b.minY, at: mx }, down: { cm: room.length - b.maxY, at: mx },
+  };
   // Shave the strip a little so something merely touching along an edge does not count.
   const inset = Math.min(1, (b.maxX - b.minX) / 4, (b.maxY - b.minY) / 4);
-  const strips: Record<keyof Gaps, Bounds> = {
+  const strips: Record<Direction, Bounds> = {
     left: { minX: 0, maxX: b.minX, minY: b.minY + inset, maxY: b.maxY - inset },
     right: { minX: b.maxX, maxX: room.width, minY: b.minY + inset, maxY: b.maxY - inset },
     up: { minX: b.minX + inset, maxX: b.maxX - inset, minY: 0, maxY: b.minY },
@@ -93,9 +100,14 @@ export function gapsAround(item: FurnitureItem, items: readonly FurnitureItem[],
       const part = clipToBounds(poly, strip);
       if (part.length < 3) continue;
       const o = boundsOf(part);
-      const gap = dir === 'left' ? b.minX - o.maxX : dir === 'right' ? o.minX - b.maxX : dir === 'up' ? b.minY - o.maxY : o.minY - b.maxY;
-      gaps[dir] = Math.min(gaps[dir], Math.max(0, gap));
+      const cm = Math.max(0, dir === 'left' ? b.minX - o.maxX : dir === 'right' ? o.minX - b.maxX : dir === 'up' ? b.minY - o.maxY : o.minY - b.maxY);
+      if (cm < gaps[dir].cm) gaps[dir] = { cm, at: dir === 'left' || dir === 'right' ? (o.minY + o.maxY) / 2 : (o.minX + o.maxX) / 2 };
     }
   }
   return gaps;
+}
+
+export function gapsAround(item: FurnitureItem, items: readonly FurnitureItem[], room: Room): Gaps {
+  const g = gapDetails(item, items, room);
+  return { left: g.left.cm, right: g.right.cm, up: g.up.cm, down: g.down.cm };
 }

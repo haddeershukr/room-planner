@@ -39,6 +39,6 @@ export const ItemLabel = memo(function ItemLabel({ item, scale }: { item: Furnit
   const { itemName } = useT();
   const small = Math.min(item.width, item.depth) * scale, long = Math.max(item.width, item.depth) * scale;
   if (small <= 34 || long <= 92 || item.placement === 'rug' || item.placement === 'wall') return null;
-  const at = rotatePoint({ x: 0, y: item.category === 'bed' ? 0 : item.depth * 0.14 }, item.rotation);
+  const at = rotatePoint({ x: 0, y: item.category === 'bed' ? 0 : item.depth * 0.2 }, item.rotation);
   return <ScreenLabel x={item.x + at.x} y={item.y + at.y} text={`${itemName(item)}\n${Math.round(item.width)} × ${Math.round(item.depth)}`} scale={scale} tone="bare" size={small > 60 ? 14 : 13} />;
 });

@@ -1,6 +1,6 @@
 import { Circle, Group, Line, Path, Rect } from 'react-konva';
-import { type Side, clearanceStrip, footprint, gapsAround } from '@/domain/geometry/item';
-import { type Point, boundsOf, rotatePoint } from '@/domain/geometry/polygon';
+import { type Side, clearanceStrip, footprint, gapDetails, roomBounds } from '@/domain/geometry/item';
+import { type Point, boundsOf, clipToBounds, rotatePoint } from '@/domain/geometry/polygon';
 import type { FurnitureItem, Room } from '@/domain/models/project';
 import { ScreenLabel } from './konvaText';
 import type { Guides, useCanvasGestures } from './useCanvasGestures';
@@ -13,13 +13,12 @@ export function SelectionOverlay({ item, items, room, scale, guides, begin }: { 
   const px = 1 / scale;
   const place = (lx: number, ly: number): Point => { const p = rotatePoint({ x: lx, y: ly }, rotation); return { x: p.x + x, y: p.y + y }; };
   const b = boundsOf(footprint(item));
-  const g = gapsAround(item, items, room);
-  const mid = { x: (Math.max(0, b.minX) + Math.min(room.width, b.maxX)) / 2, y: (Math.max(0, b.minY) + Math.min(room.length, b.maxY)) / 2 };
+  const g = gapDetails(item, items, room);
   const gapLines: Array<{ from: Point; to: Point; cm: number }> = [
-    { from: { x: b.minX, y: mid.y }, to: { x: b.minX - g.left, y: mid.y }, cm: g.left },
-    { from: { x: b.maxX, y: mid.y }, to: { x: b.maxX + g.right, y: mid.y }, cm: g.right },
-    { from: { x: mid.x, y: b.minY }, to: { x: mid.x, y: b.minY - g.up }, cm: g.up },
-    { from: { x: mid.x, y: b.maxY }, to: { x: mid.x, y: b.maxY + g.down }, cm: g.down },
+    { from: { x: b.minX, y: g.left.at }, to: { x: b.minX - g.left.cm, y: g.left.at }, cm: g.left.cm },
+    { from: { x: b.maxX, y: g.right.at }, to: { x: b.maxX + g.right.cm, y: g.right.at }, cm: g.right.cm },
+    { from: { x: g.up.at, y: b.minY }, to: { x: g.up.at, y: b.minY - g.up.cm }, cm: g.up.cm },
+    { from: { x: g.down.at, y: b.maxY }, to: { x: g.down.at, y: b.maxY + g.down.cm }, cm: g.down.cm },
   ];
   const strips: Array<[Side, number]> = [['front', item.clearance.front], ['left', item.clearance.side], ['right', item.clearance.side]];
   const sides: Array<[Side, number, number]> = [['front', 0, d / 2], ['back', 0, -d / 2], ['left', -w / 2, 0], ['right', w / 2, 0]];
@@ -30,7 +29,7 @@ export function SelectionOverlay({ item, items, room, scale, guides, begin }: { 
 
   return (
     <Group>
-      {strips.map(([side, cm]) => (cm > 0 ? <Line key={side} points={clearanceStrip(item, side, cm).flatMap((p) => [p.x, p.y])} closed fill={ACCENT} opacity={0.12} listening={false} /> : null))}
+      {strips.map(([side, cm]) => (cm > 0 ? <Line key={side} points={clipToBounds(clearanceStrip(item, side, cm), roomBounds(room)).flatMap((p) => [p.x, p.y])} closed fill={ACCENT} opacity={0.12} listening={false} /> : null))}
       {guides.x !== null ? <Line points={[guides.x, 0, guides.x, room.length]} stroke={ACCENT} strokeWidth={px} dash={[6 * px, 4 * px]} listening={false} /> : null}
       {guides.y !== null ? <Line points={[0, guides.y, room.width, guides.y]} stroke={ACCENT} strokeWidth={px} dash={[6 * px, 4 * px]} listening={false} /> : null}
       {gapLines.map((l, i) => (l.cm >= 1 ? (

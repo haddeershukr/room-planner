@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { itemFromCatalog } from '../models/catalog';
 import { DEFAULT_ROOM, type Door } from '../models/project';
-import { clearanceStrip, footprint, gapsAround, normalizeRotation, overshoot, restingHeight } from './item';
+import { clearanceStrip, footprint, gapDetails, gapsAround, normalizeRotation, overshoot, restingHeight } from './item';
 import { boundsOf, clipToBounds, containsPoint, overlaps, penetration, placedRect } from './polygon';
 import { resizeFromSide } from './resize';
 import { snapPosition } from './snap';
@@ -69,6 +69,11 @@ describe('gaps', () => {
   it('measures to walls and to the first neighbour', () => {
     const near = itemFromCatalog('cabinet', { id: 'c', x: 340, y: 200, width: 70, depth: 40 });
     expect(gapsAround(bed(), [bed(), near], DEFAULT_ROOM)).toEqual({ left: 120, right: 25, up: 100, down: 100 });
+  });
+  it('points at the obstacle it measured', () => {
+    const low = itemFromCatalog('cabinet', { id: 'c', x: 340, y: 120, width: 70, depth: 40 });
+    expect(gapDetails(bed(), [low], DEFAULT_ROOM).right).toEqual({ cm: 25, at: 120.5 });
+    expect(gapDetails(bed(), [low], DEFAULT_ROOM).left).toEqual({ cm: 120, at: 200 });
   });
   it('ignores rugs and things not in line', () => {
     const rug = itemFromCatalog('rug', { id: 'r', x: 340, y: 200 });
